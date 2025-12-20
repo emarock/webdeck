@@ -30,7 +30,6 @@ function createMainWindow() {
     }
   });
 
-  const { width, height } = mainWindow.getContentBounds();
   mainWindow.setBrowserView(systemUIView);
   systemUIView.setBackgroundColor('#00000000'); // Correct method on BrowserView
 

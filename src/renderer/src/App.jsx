@@ -7,7 +7,6 @@ function App() {
     console.log('App mounting, URL:', window.location.href);
     const [apps, setApps] = useState([]);
     const [runningApps, setRunningApps] = useState([]);
-    const [showRecents, setShowRecents] = useState(false);
     const params = new URLSearchParams(window.location.search);
     const mode = params.get('mode') || 'launcher';
     console.log('Mode detected:', mode);

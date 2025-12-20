@@ -74,8 +74,22 @@ function updateViewBounds() {
   }
 }
 
-function loadApp(appInfo) {
+async function loadApp(appInfo) {
   if (activeAppView) {
+    // Capture snapshot of the CURRENT app before switching
+    const currentAppId = [...appViews.entries()].find(([id, view]) => view === activeAppView)?.[0];
+    if (currentAppId && currentAppId !== 'launcher' && currentAppId !== 'recents') {
+      try {
+        const image = await activeAppView.webContents.capturePage();
+        const screenshot = image.toDataURL();
+        const appRecord = runningApps.find(a => a.id === currentAppId);
+        if (appRecord) {
+          appRecord.screenshot = screenshot;
+        }
+      } catch (err) {
+        console.error('Failed to capture screenshot:', err);
+      }
+    }
     mainWindow.removeBrowserView(activeAppView);
   }
 
@@ -159,12 +173,12 @@ ipcMain.on('nav-back', () => {
   }
 });
 
-ipcMain.on('nav-home', () => {
-  loadApp({ id: 'launcher' });
+ipcMain.on('nav-home', async () => {
+  await loadApp({ id: 'launcher' });
 });
 
-ipcMain.on('load-app', (event, appInfo) => {
-  loadApp(appInfo);
+ipcMain.on('load-app', async (event, appInfo) => {
+  await loadApp(appInfo);
 });
 
 ipcMain.handle('get-apps', async () => {
@@ -172,8 +186,8 @@ ipcMain.handle('get-apps', async () => {
   return appsData.apps;
 });
 
-ipcMain.on('nav-recents', () => {
-  loadApp({ id: 'recents' });
+ipcMain.on('nav-recents', async () => {
+  await loadApp({ id: 'recents' });
   const recentsView = appViews.get('recents');
   if (recentsView) {
     recentsView.webContents.send('refresh-recents');
@@ -184,7 +198,7 @@ ipcMain.handle('get-running-apps', async () => {
   return runningApps;
 });
 
-ipcMain.on('kill-app', (event, appId) => {
+ipcMain.on('kill-app', async (event, appId) => {
   console.log('Killing app:', appId);
 
   // 1. Remove from active if it is active
@@ -192,7 +206,7 @@ ipcMain.on('kill-app', (event, appId) => {
     mainWindow.removeBrowserView(activeAppView);
     activeAppView = null;
     // Load home if we just killed the active app
-    loadApp({ id: 'launcher' });
+    await loadApp({ id: 'launcher' });
   }
 
   // 2. Remove from views map and destroy

@@ -37,10 +37,21 @@ const Recents = ({ apps, onSwitch }) => {
                             >
                                 <motion.button
                                     onTap={() => onSwitch(app)}
-                                    className="w-80 aspect-[3/4] rounded-[2.5rem] bg-surface border border-white/5 hover:border-primary/50 transition-all overflow-hidden shadow-2xl"
+                                    className="w-80 aspect-[3/4] rounded-[2.5rem] bg-surface border border-white/5 hover:border-primary/50 transition-all overflow-hidden shadow-2xl relative"
                                 >
-                                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-8 text-left">
-                                        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center text-2xl font-bold mb-4 shadow-lg">
+                                    {/* App Snapshot */}
+                                    {app.screenshot ? (
+                                        <img
+                                            src={app.screenshot}
+                                            className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-80 transition-opacity"
+                                            alt={app.title}
+                                        />
+                                    ) : (
+                                        <div className="absolute inset-0 bg-gradient-to-br from-surface to-black/40" />
+                                    )}
+
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent flex flex-col justify-end p-8 text-left">
+                                        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center text-2xl font-bold mb-4 shadow-lg shrink-0">
                                             {app.title ? app.title[0] : '?'}
                                         </div>
                                         <h3 className="text-2xl font-bold text-white mb-1 truncate">{app.title || "Untitled App"}</h3>

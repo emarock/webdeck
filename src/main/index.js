@@ -168,3 +168,34 @@ ipcMain.handle('get-running-apps', async () => {
   return runningApps;
 });
 
+ipcMain.on('kill-app', (event, appId) => {
+  console.log('Killing app:', appId);
+
+  // 1. Remove from active if it is active
+  if (activeAppView && appViews.get(appId) === activeAppView) {
+    mainWindow.removeBrowserView(activeAppView);
+    activeAppView = null;
+    // Load home if we just killed the active app
+    loadApp({ id: 'launcher' });
+  }
+
+  // 2. Remove from views map and destroy
+  const view = appViews.get(appId);
+  if (view) {
+    // In some versions of Electron you might need to detach it first
+    // but removeBrowserView handles it if it's the active one.
+    // We'll just destroy the webContents/view
+    view.webContents.destroy();
+    appViews.delete(appId);
+  }
+
+  // 3. Remove from running list
+  runningApps = runningApps.filter(a => a.id !== appId);
+
+  // 4. Force a refresh of the recents view if it's open
+  const recentsView = appViews.get('recents');
+  if (recentsView) {
+    recentsView.webContents.send('refresh-recents');
+  }
+});
+

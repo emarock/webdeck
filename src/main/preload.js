@@ -2,7 +2,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('netLaunch', {
     send: (channel, data) => {
-        const validChannels = ['nav-back', 'nav-home', 'nav-recents', 'load-app'];
+        const validChannels = ['nav-back', 'nav-home', 'nav-recents', 'load-app', 'kill-app'];
         if (validChannels.includes(channel)) {
             ipcRenderer.send(channel, data);
         }

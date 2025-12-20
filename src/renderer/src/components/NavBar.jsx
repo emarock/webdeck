@@ -15,27 +15,29 @@ const NavBar = () => {
     };
 
     return (
-        <nav className="h-[60px] bg-surface/80 backdrop-blur-md border-t border-white/10 flex items-center justify-center gap-40 px-6 z-50">
-            <button
-                onClick={handleBack}
-                className="p-2 hover:bg-white/10 rounded-full transition-colors active:scale-90"
-            >
-                <ArrowLeft size={24} />
-            </button>
+        <nav className="h-[60px] bg-surface/80 backdrop-blur-md border-t border-white/10 flex items-center justify-center px-6 z-50">
+            <div className="flex w-full max-w-md justify-between items-center px-4 sm:px-8 md:px-12 lg:px-24">
+                <button
+                    onClick={handleBack}
+                    className="p-2 hover:bg-white/10 rounded-full transition-colors active:scale-90"
+                >
+                    <ArrowLeft size={24} />
+                </button>
 
-            <button
-                onClick={handleHome}
-                className="p-2 hover:bg-white/10 rounded-full transition-colors active:scale-90"
-            >
-                <Home size={24} />
-            </button>
+                <button
+                    onClick={handleHome}
+                    className="p-2 hover:bg-white/10 rounded-full transition-colors active:scale-90"
+                >
+                    <Home size={24} />
+                </button>
 
-            <button
-                onClick={handleRecents}
-                className="p-2 hover:bg-white/10 rounded-full transition-colors active:scale-90"
-            >
-                <Layers size={24} />
-            </button>
+                <button
+                    onClick={handleRecents}
+                    className="p-2 hover:bg-white/10 rounded-full transition-colors active:scale-90"
+                >
+                    <Layers size={24} />
+                </button>
+            </div>
         </nav>
     );
 };

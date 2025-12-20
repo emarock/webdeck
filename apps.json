@@ -1,9 +1,7 @@
 {
     "apps": [
         {
-            "id": "launcher",
-            "title": "Home",
-            "url": "https://www.google.com"
+            "id": "launcher"
         },
         {
             "id": "app1",

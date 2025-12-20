@@ -1,0 +1,19 @@
+{
+    "apps": [
+        {
+            "id": "launcher",
+            "title": "Home",
+            "url": "https://www.google.com"
+        },
+        {
+            "id": "app1",
+            "title": "Example App",
+            "url": "https://example.com"
+        },
+        {
+            "id": "news",
+            "title": "Quick News",
+            "url": "https://news.google.com"
+        }
+    ]
+}

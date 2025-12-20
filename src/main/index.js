@@ -76,22 +76,41 @@ function loadApp(appInfo) {
     if (appInfo.id === 'launcher' || appInfo.id === 'recents') {
       const rendererUrl = url.pathToFileURL(path.join(__dirname, '../../dist/renderer/index.html')).href;
       const appUrl = `${rendererUrl}?mode=${appInfo.id}`;
-      console.log(`Loading ${appInfo.id}:`, appUrl);
+      console.log(`Loading system view ${appInfo.id}:`, appUrl);
       view.webContents.loadURL(appUrl);
     } else {
       console.log('Loading App URL:', appInfo.url);
       view.webContents.loadURL(appInfo.url);
-      // Track only non-launcher apps in Recents
-      if (!runningApps.includes(appInfo.id)) {
-        runningApps.push(appInfo.id);
-      }
     }
+
+    // Intercept new window requests (target="_blank")
+    view.webContents.setWindowOpenHandler(({ url: newUrl }) => {
+      const dynamicId = `dynamic-${Date.now()}`;
+      console.log('Spawning dynamic app for URL:', newUrl);
+      loadApp({
+        id: dynamicId,
+        title: "New Tab",
+        url: newUrl
+      });
+      return { action: 'deny' };
+    });
+
+    // Update title dynamically in Recents
+    view.webContents.on('page-title-updated', (event, title) => {
+      const appRecord = runningApps.find(a => a.id === appInfo.id);
+      if (appRecord) {
+        appRecord.title = title;
+      }
+    });
+
     // view.webContents.openDevTools({ mode: 'detach' });
     appViews.set(appInfo.id, view);
-  } else if (appInfo.id !== 'launcher' && appInfo.id !== 'recents') {
-    // If it's already running and not a system view, move it to the end of Recents
-    runningApps = runningApps.filter(id => id !== appInfo.id);
-    runningApps.push(appInfo.id);
+  }
+
+  // Track in Recents (only for actual apps, not launcher/recents)
+  if (appInfo.id !== 'launcher' && appInfo.id !== 'recents') {
+    runningApps = runningApps.filter(a => a.id !== appInfo.id);
+    runningApps.push(appInfo);
   }
 
   activeAppView = view;
@@ -101,7 +120,7 @@ function loadApp(appInfo) {
   activeAppView.setBounds({ x: 0, y: 0, width: width, height: height - 60 });
   activeAppView.setAutoResize({ width: true, height: true });
 
-  // Ensure System UI is always on top (by re-adding it or setting it again)
+  // Ensure System UI is always on top
   mainWindow.setTopBrowserView(systemUIView);
 }
 
@@ -146,7 +165,6 @@ ipcMain.on('nav-recents', () => {
 });
 
 ipcMain.handle('get-running-apps', async () => {
-  const appsData = JSON.parse(fs.readFileSync(path.join(__dirname, '../../apps.json'), 'utf-8'));
-  return runningApps.map(id => appsData.apps.find(a => a.id === id)).filter(Boolean);
+  return runningApps;
 });
 

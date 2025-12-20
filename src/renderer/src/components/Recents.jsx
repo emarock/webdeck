@@ -30,13 +30,13 @@ const Recents = ({ apps, onSwitch }) => {
                                 animate={{ opacity: 1, scale: 1, y: 0 }}
                                 exit={{ opacity: 0, scale: 0.5, y: -300, transition: { duration: 0.3 } }}
                                 drag="y"
-                                dragConstraints={{ top: -500, bottom: 0 }}
-                                dragElastic={0.2}
+                                dragConstraints={{ top: 0, bottom: 0 }}
+                                dragElastic={{ top: 1, bottom: 0.1 }}
                                 onDragEnd={(e, info) => handleDragEnd(e, info, app.id)}
                                 className="relative group flex-shrink-0"
                             >
-                                <button
-                                    onClick={() => onSwitch(app)}
+                                <motion.button
+                                    onTap={() => onSwitch(app)}
                                     className="w-80 aspect-[3/4] rounded-[2.5rem] bg-surface border border-white/5 hover:border-primary/50 transition-all overflow-hidden shadow-2xl"
                                 >
                                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-8 text-left">
@@ -47,7 +47,7 @@ const Recents = ({ apps, onSwitch }) => {
                                         <p className="text-white/60 truncate font-medium">{app.url}</p>
                                     </div>
                                     <div className="absolute inset-x-0 bottom-0 h-1.5 bg-primary transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left" />
-                                </button>
+                                </motion.button>
 
                                 {/* Kill Button (Still useful for desktop/mouse users) */}
                                 <button

@@ -32,9 +32,9 @@ function createMainWindow() {
 
   const { width, height } = mainWindow.getContentBounds();
   mainWindow.setBrowserView(systemUIView);
-  systemUIView.setBounds({ x: 0, y: height - 60, width: width, height: 60 });
-  systemUIView.setAutoResize({ width: true, height: false, horizontal: true });
   systemUIView.setBackgroundColor('#00000000'); // Correct method on BrowserView
+
+  updateViewBounds();
 
   const rendererUrl = url.pathToFileURL(path.join(__dirname, '../../dist/renderer/index.html')).href;
   const overlayUrl = `${rendererUrl}?mode=overlay`;
@@ -53,9 +53,26 @@ function createMainWindow() {
     loadApp(appsData.apps[0]);
   }
 
+  mainWindow.on('resize', () => {
+    updateViewBounds();
+  });
+
   mainWindow.on('closed', () => {
     mainWindow = null;
   });
+}
+
+function updateViewBounds() {
+  if (!mainWindow) return;
+  const { width, height } = mainWindow.getContentBounds();
+
+  if (systemUIView) {
+    systemUIView.setBounds({ x: 0, y: height - 60, width: width, height: 60 });
+  }
+
+  if (activeAppView) {
+    activeAppView.setBounds({ x: 0, y: 0, width: width, height: height - 60 });
+  }
 }
 
 function loadApp(appInfo) {
@@ -116,8 +133,8 @@ function loadApp(appInfo) {
   activeAppView = view;
   mainWindow.addBrowserView(activeAppView);
 
-  const { width, height } = mainWindow.getContentBounds();
-  activeAppView.setBounds({ x: 0, y: 0, width: width, height: height - 60 });
+  updateViewBounds();
+
   activeAppView.setAutoResize({ width: true, height: true });
 
   // Ensure System UI is always on top

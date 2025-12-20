@@ -14,6 +14,11 @@
             "id": "news",
             "title": "Quick News",
             "url": "https://news.google.com"
+        },
+        {
+            "id": "netos-x",
+            "title": "NetOS X",
+            "url": "http://localhost:10000"
         }
     ]
 }

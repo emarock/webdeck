@@ -16,7 +16,11 @@ const Launcher = ({ apps }) => {
             onClick={() => openApp(app)}
             className="group flex flex-col items-center gap-6 p-8 rounded-[2.5rem] bg-surface hover:bg-white/5 border border-white/5 hover:border-white/10 transition-all active:scale-95 text-center shadow-xl hover:shadow-2xl"
           >
-            <DynamicIcon seed={app.title || app.id} className="group-hover:shadow-primary/20 transition-shadow" />
+            <DynamicIcon
+              seed={app.title || app.id}
+              symbol={app.symbol}
+              className="group-hover:shadow-primary/20 transition-shadow"
+            />
             <span className="text-lg font-medium text-white/80 group-hover:text-white">
               {app.title || app.id}
             </span>

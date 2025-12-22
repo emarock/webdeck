@@ -36,18 +36,30 @@ const PATTERNS = [
     '⚡', '🌐', '📡', '🔌', '💻', '📱', '🔒', '🔑', '📊', '🚀', '🛠️', '⚙️', '📦', '🔗', '🛡️', '🛰️'
 ];
 
-const DynamicIcon = ({ seed, size = '20', className = '' }) => {
-    const { color1, color2, pattern, char, angle } = useMemo(() => {
+/**
+ * A simple deterministic PRNG (mulberry32).
+ */
+const mulberry32 = (a) => {
+    return () => {
+        let t = (a += 0x6d2b79f5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+};
+
+const DynamicIcon = ({ seed, symbol, size = '20', className = '' }) => {
+    const { color1, color2, pattern, angle } = useMemo(() => {
         const hash = getHashCode(seed || 'default');
+        const rand = mulberry32(hash);
 
-        const color1 = COLORS[hash % COLORS.length];
-        const color2 = COLORS[(hash * 7 + 3) % COLORS.length];
-        const pattern = PATTERNS[(hash * 13 + 7) % PATTERNS.length];
-        const char = seed ? seed.charAt(0).toUpperCase() : '?';
-        const angle = (hash % 8) * 45; // 0, 45, 90, ...
+        const color1 = COLORS[Math.floor(rand() * COLORS.length)];
+        const color2 = COLORS[Math.floor(rand() * COLORS.length)];
+        const angle = Math.floor(rand() * 8) * 45;
+        const pattern = symbol || PATTERNS[Math.floor(rand() * PATTERNS.length)];
 
-        return { color1, color2, pattern, char, angle };
-    }, [seed]);
+        return { color1, color2, pattern, angle };
+    }, [seed, symbol]);
 
     const style = {
         background: `linear-gradient(${angle}deg, ${color1}, ${color2})`,

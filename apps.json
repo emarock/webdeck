@@ -9,24 +9,34 @@
       "url": "https://example.com"
     },
     {
-      "id": "news",
+      "id": "quick-news",
       "title": "Quick News",
-      "url": "https://news.google.com"
+      "url": "https://news.google.com",
+      "symbol": "📰"
+    },
+    {
+      "id": "video",
+      "title": "Video",
+      "url": "https://www.youtube.com",
+      "symbol": "🎬"
     },
     {
       "id": "minrep",
       "title": "Minority Report",
-      "url": "http://localhost:2000/"
+      "url": "http://localhost:2000/",
+      "symbol": "👁️"
     },
     {
       "id": "niat",
       "title": "Network in a Touch",
-      "url": "http://localhost:3000/"
+      "url": "http://localhost:3000/",
+      "symbol": "👇"
     },
     {
       "id": "netos-x",
       "title": "NetOS X",
-      "url": "http://localhost:4000"
+      "url": "http://localhost:4000",
+      "symbol": "X"
     }
   ]
 }

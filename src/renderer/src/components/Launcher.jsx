@@ -1,4 +1,4 @@
-import React from 'react';
+import DynamicIcon from './DynamicIcon';
 
 const Launcher = ({ apps }) => {
   const openApp = (app) => {
@@ -14,13 +14,11 @@ const Launcher = ({ apps }) => {
           <button
             key={app.id}
             onClick={() => openApp(app)}
-            className="group flex flex-col items-center gap-4 p-6 rounded-3xl bg-surface hover:bg-white/5 border border-white/5 hover:border-white/10 transition-all active:scale-95 text-center"
+            className="group flex flex-col items-center gap-6 p-8 rounded-[2.5rem] bg-surface hover:bg-white/5 border border-white/5 hover:border-white/10 transition-all active:scale-95 text-center shadow-xl hover:shadow-2xl"
           >
-            <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center text-3xl font-bold shadow-lg shadow-primary/20 group-hover:shadow-primary/40 transition-shadow">
-              {app.title[0]}
-            </div>
+            <DynamicIcon seed={app.title || app.id} className="group-hover:shadow-primary/20 transition-shadow" />
             <span className="text-lg font-medium text-white/80 group-hover:text-white">
-              {app.title}
+              {app.title || app.id}
             </span>
           </button>
         ))}

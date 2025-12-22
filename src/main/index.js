@@ -18,7 +18,8 @@ function createMainWindow() {
       nodeIntegration: false,
       contextIsolation: true,
       preload: path.join(__dirname, 'preload.js')
-    }
+    },
+    backgroundColor: '#000000'
   });
 
   // Create System UI View
@@ -30,8 +31,9 @@ function createMainWindow() {
     }
   });
 
-  mainWindow.setBrowserView(systemUIView);
-  systemUIView.setBackgroundColor('#00000000'); // Correct method on BrowserView
+  // systemUIView = new BrowserView(...) initialized above
+  mainWindow.addBrowserView(systemUIView);
+  systemUIView.setBackgroundColor('#00000000'); // Transparent navigation bar over the apps
 
   updateViewBounds();
 
@@ -108,9 +110,11 @@ async function loadApp(appInfo) {
       const appUrl = `${rendererUrl}?mode=${appInfo.id}`;
       console.log(`Loading system view ${appInfo.id}:`, appUrl);
       view.webContents.loadURL(appUrl);
+      view.setBackgroundColor('#000000'); // Launcher/Recents always dark
     } else {
       console.log('Loading App URL:', appInfo.url);
       view.webContents.loadURL(appInfo.url);
+      view.setBackgroundColor('#ffffff'); // Standard apps get solid white to prevent overlap bleeding
     }
 
     // Intercept new window requests (target="_blank")

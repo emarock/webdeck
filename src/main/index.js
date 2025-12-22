@@ -3,11 +3,27 @@ const path = require('path');
 const fs = require('fs');
 const url = require('url');
 
+// Constants
+const NAV_BAR_HEIGHT = 60;
+const APPS_CONFIG_PATH = path.join(__dirname, '../../apps.json');
+const PRELOAD_PATH = path.join(__dirname, 'preload.js');
+const RENDERER_INDEX_PATH = path.join(__dirname, '../../dist/renderer/index.html');
+
 let mainWindow;
 let systemUIView;
 let activeAppView;
 let appViews = new Map();
 let runningApps = []; // Tracks IDs of open apps in order
+
+function getAppsConfig() {
+  try {
+    const data = fs.readFileSync(APPS_CONFIG_PATH, 'utf-8');
+    return JSON.parse(data);
+  } catch (err) {
+    console.error('Failed to read apps config:', err);
+    return { apps: [] };
+  }
+}
 
 function createMainWindow() {
   mainWindow = new BrowserWindow({
@@ -17,7 +33,7 @@ function createMainWindow() {
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
-      preload: path.join(__dirname, 'preload.js')
+      preload: PRELOAD_PATH
     },
     backgroundColor: '#000000'
   });
@@ -27,29 +43,24 @@ function createMainWindow() {
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
-      preload: path.join(__dirname, 'preload.js')
+      preload: PRELOAD_PATH
     }
   });
 
-  // systemUIView = new BrowserView(...) initialized above
   mainWindow.addBrowserView(systemUIView);
-  systemUIView.setBackgroundColor('#00000000'); // Transparent navigation bar over the apps
+  systemUIView.setBackgroundColor('#00000000'); // Transparent navigation bar
 
   updateViewBounds();
 
-  const rendererUrl = url.pathToFileURL(path.join(__dirname, '../../dist/renderer/index.html')).href;
+  const rendererUrl = url.pathToFileURL(RENDERER_INDEX_PATH).href;
   const overlayUrl = `${rendererUrl}?mode=overlay`;
   console.log('Loading Overlay:', overlayUrl);
   systemUIView.webContents.loadURL(overlayUrl);
 
-  // systemUIView.webContents.openDevTools({ mode: 'detach' });
-  // mainWindow.webContents.openDevTools({ mode: 'detach' });
-
   // Load Apps Manifest
-  const appsData = JSON.parse(fs.readFileSync(path.join(__dirname, '../../apps.json'), 'utf-8'));
+  const appsData = getAppsConfig();
 
-  // Initially load the Launcher (which is just an app in our model, or could be part of System UI)
-  // For MVP, let's assume the first app in apps.json is the launcher.
+  // Initially load the Launcher
   if (appsData.apps && appsData.apps.length > 0) {
     loadApp(appsData.apps[0]);
   }
@@ -68,29 +79,35 @@ function updateViewBounds() {
   const { width, height } = mainWindow.getContentBounds();
 
   if (systemUIView) {
-    systemUIView.setBounds({ x: 0, y: height - 60, width: width, height: 60 });
+    systemUIView.setBounds({ x: 0, y: height - NAV_BAR_HEIGHT, width: width, height: NAV_BAR_HEIGHT });
   }
 
   if (activeAppView) {
-    activeAppView.setBounds({ x: 0, y: 0, width: width, height: height - 60 });
+    activeAppView.setBounds({ x: 0, y: 0, width: width, height: height - NAV_BAR_HEIGHT });
+  }
+}
+
+async function captureSnapshot(appId) {
+  if (!activeAppView) return;
+
+  try {
+    const image = await activeAppView.webContents.capturePage();
+    const screenshot = image.toDataURL();
+    const appRecord = runningApps.find(a => a.id === appId);
+    if (appRecord) {
+      appRecord.screenshot = screenshot;
+    }
+  } catch (err) {
+    console.error('Failed to capture screenshot:', err);
   }
 }
 
 async function loadApp(appInfo) {
   if (activeAppView) {
     // Capture snapshot of the CURRENT app before switching
-    const currentAppId = [...appViews.entries()].find(([_, view]) => view === activeAppView)?.[0];
+    const currentAppId = [...appViews.entries()].find(([, view]) => view === activeAppView)?.[0];
     if (currentAppId && currentAppId !== 'launcher' && currentAppId !== 'recents') {
-      try {
-        const image = await activeAppView.webContents.capturePage();
-        const screenshot = image.toDataURL();
-        const appRecord = runningApps.find(a => a.id === currentAppId);
-        if (appRecord) {
-          appRecord.screenshot = screenshot;
-        }
-      } catch (err) {
-        console.error('Failed to capture screenshot:', err);
-      }
+      await captureSnapshot(currentAppId);
     }
     mainWindow.removeBrowserView(activeAppView);
   }
@@ -101,23 +118,24 @@ async function loadApp(appInfo) {
       webPreferences: {
         nodeIntegration: false,
         contextIsolation: true,
-        preload: path.join(__dirname, 'preload.js')
+        preload: PRELOAD_PATH
       }
     });
 
-    if (appInfo.id === 'launcher' || appInfo.id === 'recents') {
-      const rendererUrl = url.pathToFileURL(path.join(__dirname, '../../dist/renderer/index.html')).href;
+    const isSystemView = ['launcher', 'recents'].includes(appInfo.id);
+    if (isSystemView) {
+      const rendererUrl = url.pathToFileURL(RENDERER_INDEX_PATH).href;
       const appUrl = `${rendererUrl}?mode=${appInfo.id}`;
       console.log(`Loading system view ${appInfo.id}:`, appUrl);
       view.webContents.loadURL(appUrl);
-      view.setBackgroundColor('#000000'); // Launcher/Recents always dark
+      view.setBackgroundColor('#000000');
     } else {
       console.log('Loading App URL:', appInfo.url);
       view.webContents.loadURL(appInfo.url);
-      view.setBackgroundColor('#ffffff'); // Standard apps get solid white to prevent overlap bleeding
+      view.setBackgroundColor('#ffffff');
     }
 
-    // Intercept new window requests (target="_blank")
+    // Intercept new window requests
     view.webContents.setWindowOpenHandler(({ url: newUrl }) => {
       const dynamicId = `dynamic-${Date.now()}`;
       console.log('Spawning dynamic app for URL:', newUrl);
@@ -137,11 +155,10 @@ async function loadApp(appInfo) {
       }
     });
 
-    // view.webContents.openDevTools({ mode: 'detach' });
     appViews.set(appInfo.id, view);
   }
 
-  // Track in Recents (only for actual apps, not launcher/recents)
+  // Track in Recents
   if (appInfo.id !== 'launcher' && appInfo.id !== 'recents') {
     runningApps = runningApps.filter(a => a.id !== appInfo.id);
     runningApps.push(appInfo);
@@ -186,8 +203,7 @@ ipcMain.on('load-app', async (event, appInfo) => {
 });
 
 ipcMain.handle('get-apps', async () => {
-  const appsData = JSON.parse(fs.readFileSync(path.join(__dirname, '../../apps.json'), 'utf-8'));
-  return appsData.apps;
+  return getAppsConfig().apps;
 });
 
 ipcMain.on('nav-recents', async () => {
@@ -205,31 +221,24 @@ ipcMain.handle('get-running-apps', async () => {
 ipcMain.on('kill-app', async (event, appId) => {
   console.log('Killing app:', appId);
 
-  // 1. Remove from active if it is active
   if (activeAppView && appViews.get(appId) === activeAppView) {
     mainWindow.removeBrowserView(activeAppView);
     activeAppView = null;
-    // Load home if we just killed the active app
     await loadApp({ id: 'launcher' });
   }
 
-  // 2. Remove from views map and destroy
   const view = appViews.get(appId);
   if (view) {
-    // In some versions of Electron you might need to detach it first
-    // but removeBrowserView handles it if it's the active one.
-    // We'll just destroy the webContents/view
     view.webContents.destroy();
     appViews.delete(appId);
   }
 
-  // 3. Remove from running list
   runningApps = runningApps.filter(a => a.id !== appId);
 
-  // 4. Force a refresh of the recents view if it's open
   const recentsView = appViews.get('recents');
   if (recentsView) {
     recentsView.webContents.send('refresh-recents');
   }
 });
+
 

@@ -15,7 +15,7 @@ const NavBar = () => {
   };
 
   return (
-    <nav className="h-[60px] bg-surface/80 backdrop-blur-md border-t border-white/10 flex items-center justify-center px-6 z-50">
+    <nav className="h-[var(--nav-height)] bg-surface/80 backdrop-blur-md border-t border-white/10 flex items-center justify-center px-6 z-50">
       <div className="flex w-full max-w-md justify-between items-center px-4 sm:px-8 md:px-12 lg:px-24">
         <button
           onClick={handleBack}

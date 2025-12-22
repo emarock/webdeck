@@ -24,6 +24,7 @@ body {
   --color-background: #0a0a0a;
   --color-surface: #1a1a1a;
   --color-primary: #3b82f6;
+  --nav-height: 60px;
 }
 
 * {

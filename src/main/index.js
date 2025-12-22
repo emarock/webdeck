@@ -211,6 +211,7 @@ ipcMain.on('nav-recents', async () => {
   const recentsView = appViews.get('recents');
   if (recentsView) {
     recentsView.webContents.send('refresh-recents');
+    recentsView.webContents.send('show-recents');
   }
 });
 

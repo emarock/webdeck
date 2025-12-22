@@ -1,7 +1,25 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const Recents = ({ apps, onSwitch }) => {
+  const scrollContainerRef = useRef(null);
+
+  useEffect(() => {
+    const scrollToStart = () => {
+      if (scrollContainerRef.current) {
+        scrollContainerRef.current.scrollTo({ left: 0, behavior: 'smooth' });
+      }
+    };
+
+    // Scroll to start on mount
+    scrollToStart();
+
+    // Listen for show-recents event
+    if (window.webdeck) {
+      window.webdeck.on('show-recents', scrollToStart);
+    }
+  }, []);
+
   const handleDragEnd = (event, info, appId) => {
     // If swiped up more than 150px
     if (info.offset.y < -150) {
@@ -20,7 +38,10 @@ const Recents = ({ apps, onSwitch }) => {
           <p className="text-xl">No apps running</p>
         </div>
       ) : (
-        <div className="flex-1 overflow-x-auto overflow-y-hidden flex items-center gap-12 pt-16 px-12 pb-12">
+        <div
+          ref={scrollContainerRef}
+          className="flex-1 overflow-x-auto overflow-y-hidden flex items-center gap-12 pt-16 px-12 pb-12"
+        >
           <AnimatePresence mode="popLayout">
             {apps.slice().reverse().map((app) => (
               <motion.div

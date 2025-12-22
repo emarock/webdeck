@@ -1,22 +1,22 @@
 {
-    "apps": [
-        {
-            "id": "launcher"
-        },
-        {
-            "id": "app1",
-            "title": "Example App",
-            "url": "https://example.com"
-        },
-        {
-            "id": "news",
-            "title": "Quick News",
-            "url": "https://news.google.com"
-        },
-        {
-            "id": "netos-x",
-            "title": "NetOS X",
-            "url": "http://localhost:10000"
-        }
-    ]
+  "apps": [
+    {
+      "id": "launcher"
+    },
+    {
+      "id": "app1",
+      "title": "Example App",
+      "url": "https://example.com"
+    },
+    {
+      "id": "news",
+      "title": "Quick News",
+      "url": "https://news.google.com"
+    },
+    {
+      "id": "netos-x",
+      "title": "NetOS X",
+      "url": "http://localhost:10000"
+    }
+  ]
 }

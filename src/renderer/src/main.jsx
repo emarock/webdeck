@@ -4,16 +4,16 @@ import App from './App'
 import './index.css'
 
 window.onerror = (msg, url, line, col, error) => {
-    console.error('GLOBAL ERROR:', msg, 'at', url, ':', line, ':', col, error);
-    return false;
+  console.error('GLOBAL ERROR:', msg, 'at', url, ':', line, ':', col, error);
+  return false;
 };
 
 window.onunhandledrejection = (event) => {
-    console.error('UNHANDLED REJECTION:', event.reason);
+  console.error('UNHANDLED REJECTION:', event.reason);
 };
 
 ReactDOM.createRoot(document.getElementById('root')).render(
-    <React.StrictMode>
-        <App />
-    </React.StrictMode>,
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>,
 )

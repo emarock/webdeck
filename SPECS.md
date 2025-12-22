@@ -1,4 +1,4 @@
-# netLaunch – Architecture & Plan
+# Web Deck – Architecture & Plan
 
 ## 🎯 Goal
 Build a fullscreen, touch-first “web OS” that:

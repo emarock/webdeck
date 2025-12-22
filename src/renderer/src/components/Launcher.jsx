@@ -3,7 +3,7 @@ import React from 'react';
 const Launcher = ({ apps }) => {
     const openApp = (app) => {
         console.log('Opening app:', app.id);
-        window.netLaunch?.send('load-app', app);
+        window.webdeck?.send('load-app', app);
     };
 
     return (

@@ -5,7 +5,7 @@ const Recents = ({ apps, onSwitch }) => {
     const handleDragEnd = (event, info, appId) => {
         // If swiped up more than 150px
         if (info.offset.y < -150) {
-            window.netLaunch?.send('kill-app', appId);
+            window.webdeck?.send('kill-app', appId);
         }
     };
 
@@ -64,7 +64,7 @@ const Recents = ({ apps, onSwitch }) => {
                                 <button
                                     onClick={(e) => {
                                         e.stopPropagation();
-                                        window.netLaunch?.send('kill-app', app.id);
+                                        window.webdeck?.send('kill-app', app.id);
                                     }}
                                     className="absolute -top-4 -right-4 w-12 h-12 rounded-full bg-red-500 text-white flex items-center justify-center shadow-xl opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600 active:scale-90 z-10"
                                 >

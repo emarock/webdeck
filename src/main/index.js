@@ -77,7 +77,7 @@ function updateViewBounds() {
 async function loadApp(appInfo) {
   if (activeAppView) {
     // Capture snapshot of the CURRENT app before switching
-    const currentAppId = [...appViews.entries()].find(([id, view]) => view === activeAppView)?.[0];
+    const currentAppId = [...appViews.entries()].find(([_, view]) => view === activeAppView)?.[0];
     if (currentAppId && currentAppId !== 'launcher' && currentAppId !== 'recents') {
       try {
         const image = await activeAppView.webContents.capturePage();

@@ -1,4 +1,4 @@
-# netLaunch 🚀
+# Web Deck 🚀
 
 A fullscreen, touch-first "Web OS" shell for dedicated touchscreens, kiosks, and internal showcases. Built with **Electron**, **React**, and **Tailwind CSS**.
 
@@ -7,7 +7,7 @@ A fullscreen, touch-first "Web OS" shell for dedicated touchscreens, kiosks, and
 
 ## 🎯 Project Goal
 
-netLaunch turns any computer into a dedicated web application launcher. It hosts independent web apps in an Android-like environment, hiding the underlying OS distractions and providing a unified system navigation experience.
+Web Deck turns any computer into a dedicated web application launcher. It hosts independent web apps in an Android-like environment, hiding the underlying OS distractions and providing a unified system navigation experience.
 
 ### Key Features
 - **Fullscreen Kiosk UX**: Zero browser chrome, zero OS distractions.
@@ -37,10 +37,10 @@ netLaunch turns any computer into a dedicated web application launcher. It hosts
 ### Installation
 ```bash
 # Clone the repository
-git clone https://github.com/placeholder/netLaunch.git
+git clone https://github.com/placeholder/webdeck.git
 
 # Navigate to the project directory
-cd netLaunch
+cd webdeck
 
 # Install dependencies
 npm install

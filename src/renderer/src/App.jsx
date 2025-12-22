@@ -14,7 +14,7 @@ function App() {
     useEffect(() => {
         console.log('Running initialization useEffect for mode:', mode);
         if (mode === 'launcher' || mode === 'recents') {
-            window.netLaunch?.invoke('get-apps')
+            window.webdeck?.invoke('get-apps')
                 .then(appsList => {
                     setApps(appsList.filter(app => app.id !== 'launcher'));
                 })
@@ -22,12 +22,12 @@ function App() {
         }
 
         if (mode === 'recents') {
-            window.netLaunch?.invoke('get-running-apps').then(running => {
+            window.webdeck?.invoke('get-running-apps').then(running => {
                 setRunningApps(running);
             });
 
-            window.netLaunch?.on('refresh-recents', () => {
-                window.netLaunch?.invoke('get-running-apps').then(running => {
+            window.webdeck?.on('refresh-recents', () => {
+                window.webdeck?.invoke('get-running-apps').then(running => {
                     setRunningApps(running);
                 });
             });
@@ -35,7 +35,7 @@ function App() {
     }, [mode]);
 
     const handleSwitchApp = (app) => {
-        window.netLaunch?.send('load-app', app);
+        window.webdeck?.send('load-app', app);
     };
 
     if (mode === 'overlay') {

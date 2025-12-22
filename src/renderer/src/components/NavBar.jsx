@@ -3,15 +3,15 @@ import { ArrowLeft, Home, Layers } from 'lucide-react';
 
 const NavBar = () => {
     const handleBack = () => {
-        window.netLaunch?.send('nav-back');
+        window.webdeck?.send('nav-back');
     };
 
     const handleHome = () => {
-        window.netLaunch?.send('nav-home');
+        window.webdeck?.send('nav-home');
     };
 
     const handleRecents = () => {
-        window.netLaunch?.send('nav-recents');
+        window.webdeck?.send('nav-recents');
     };
 
     return (

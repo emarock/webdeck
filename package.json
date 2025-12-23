@@ -2,6 +2,9 @@
   "name": "webdeck",
   "version": "1.0.0",
   "description": "A fullscreen, touch-first 'Web OS' shell for dedicated touchscreens and kiosks.",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
   "main": "src/main/index.js",
   "scripts": {
     "start": "electron .",

@@ -39,7 +39,7 @@ Web Deck turns any computer into a dedicated web application launcher. It hosts 
 ## 🛠️ Getting Started
 
 ### Prerequisites
-- [Node.js](https://nodejs.org/) (v18 or higher recommended)
+- [Node.js](https://nodejs.org/) (v20.19.0+ or v22.12.0+)
 - [npm](https://www.npmjs.com/)
 
 ### Installation

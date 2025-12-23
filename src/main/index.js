@@ -102,13 +102,55 @@ async function captureSnapshot(appId) {
   }
 }
 
+function backgroundView(view) {
+  if (!view) return;
+  view.webContents.setAudioMuted(true);
+  // Pause any playing media and tag it for resumption
+  view.webContents.executeJavaScript(`
+    (function() {
+      if (!window.__webdeckMediaStates) window.__webdeckMediaStates = new WeakMap();
+      const mediaElements = document.querySelectorAll('video, audio');
+      mediaElements.forEach(m => {
+        if (!m.paused) {
+          m.pause();
+          window.__webdeckMediaStates.set(m, true);
+        }
+      });
+    })()
+  `).catch(() => { }); // Ignore errors for non-existent DOMs
+}
+
+function foregroundView(view) {
+  if (!view) return;
+  view.webContents.setAudioMuted(false);
+  // Resume media that was playing before we backgrounded it
+  view.webContents.executeJavaScript(`
+    (function() {
+      if (!window.__webdeckMediaStates) return;
+      const mediaElements = document.querySelectorAll('video, audio');
+      mediaElements.forEach(m => {
+        if (window.__webdeckMediaStates.get(m)) {
+          m.play().catch(() => {});
+          window.__webdeckMediaStates.delete(m);
+        }
+      });
+    })()
+  `).catch(() => { });
+}
+
 async function loadApp(appInfo) {
+  const existingView = appViews.get(appInfo.id);
+  if (activeAppView && existingView === activeAppView) {
+    return;
+  }
+
   if (activeAppView) {
     // Capture snapshot of the CURRENT app before switching
     const currentAppId = [...appViews.entries()].find(([, view]) => view === activeAppView)?.[0];
     if (currentAppId && currentAppId !== 'launcher' && currentAppId !== 'recents') {
       await captureSnapshot(currentAppId);
     }
+    backgroundView(activeAppView);
     mainWindow.removeBrowserView(activeAppView);
   }
 
@@ -118,7 +160,8 @@ async function loadApp(appInfo) {
       webPreferences: {
         nodeIntegration: false,
         contextIsolation: true,
-        preload: PRELOAD_PATH
+        preload: PRELOAD_PATH,
+        backgroundThrottling: true
       }
     });
 
@@ -165,6 +208,7 @@ async function loadApp(appInfo) {
   }
 
   activeAppView = view;
+  foregroundView(activeAppView);
   mainWindow.addBrowserView(activeAppView);
 
   updateViewBounds();

@@ -5,10 +5,6 @@ A fullscreen, touch-first "Web OS" shell for dedicated touchscreens, kiosks, and
 ![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg)
 ![Version: 1.0.0](https://img.shields.io/badge/Version-1.0.0-green.svg)
 
-## 🎯 Project Goal
-
-Web Deck turns any computer into a dedicated web application launcher. It hosts independent web apps in an Android-like environment, hiding the underlying OS distractions and providing a unified system navigation experience.
-
 ## 🖼️ Screenshots
 
 <img width="1470" height="923" alt="Screenshot 2025-12-23 at 14 39 05" src="https://github.com/user-attachments/assets/29b5663b-986c-40bb-a836-2336bb0b7439" />
@@ -16,6 +12,10 @@ Web Deck turns any computer into a dedicated web application launcher. It hosts 
 <img width="1470" height="923" alt="Screenshot 2025-12-23 at 14 39 40" src="https://github.com/user-attachments/assets/5b953b35-d050-416f-aad3-5c0d588c5e80" />
 
 <img width="1470" height="923" alt="Screenshot 2025-12-23 at 14 48 07" src="https://github.com/user-attachments/assets/c1be677c-02e1-4400-a8bf-f987bbeef1ee" />
+
+## 🎯 Project Goal
+
+Web Deck turns any computer into a dedicated web application launcher. It hosts independent web apps in an Android-like environment, hiding the underlying OS distractions and providing a unified system navigation experience.
 
 ### Key Features
 - **Fullscreen Kiosk UX**: Zero browser chrome, zero OS distractions.

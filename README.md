@@ -81,23 +81,30 @@ npm run build
 
 ## 📂 Configuration
 
-Available apps are managed in `apps.json`:
+Available apps are managed through a hierarchical configuration system. The shell looks for the following files in order and uses the first one it finds:
+
+1.  `apps.dev.json`: Local development overrides (Git ignored).
+2.  `apps.user.json`: Personal user configuration (Git ignored).
+3.  `apps.json`: Default system configuration (Versioned).
+
+### Configuration Format
+
+The JSON structure should contain an array of app objects:
+
 ```json
 {
-    "apps": [
-        {
-            "id": "launcher",
-            "title": "Home"
-        },
-        {
-            "id": "app1",
-            "title": "Dashboard",
-            "url": "https://your-app-url.com"
-        }
-    ]
+  "apps": [
+    {
+      "id": "my-app",
+      "title": "My Application",
+      "url": "https://example.com",
+      "symbol": "🚀"
+    }
+  ]
 }
 ```
-*Note: The first app in the list (usually `id: "launcher"`) is what the shell loads as the Home screen.*
+
+*Note: The **Home** app (`id: "launcher"`) is automatically added by the system and doesn't need to be defined in your config files.*
 
 ## 📜 License
 This project is licensed under the ISC License.

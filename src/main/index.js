@@ -6,6 +6,8 @@ const url = require('url');
 // Constants
 const NAV_BAR_HEIGHT = 60;
 const APPS_CONFIG_PATH = path.join(__dirname, '../../apps.json');
+const USER_APPS_CONFIG_PATH = path.join(__dirname, '../../apps.user.json');
+const DEV_APPS_CONFIG_PATH = path.join(__dirname, '../../apps.dev.json');
 const PRELOAD_PATH = path.join(__dirname, 'preload.js');
 const RENDERER_INDEX_PATH = path.join(__dirname, '../../dist/renderer/index.html');
 
@@ -16,13 +18,39 @@ let appViews = new Map();
 let runningApps = []; // Tracks IDs of open apps in order
 
 function getAppsConfig() {
-  try {
-    const data = fs.readFileSync(APPS_CONFIG_PATH, 'utf-8');
-    return JSON.parse(data);
-  } catch (err) {
-    console.error('Failed to read apps config:', err);
-    return { apps: [] };
+  const paths = [DEV_APPS_CONFIG_PATH, USER_APPS_CONFIG_PATH, APPS_CONFIG_PATH];
+  let config = { apps: [] };
+
+  for (const configPath of paths) {
+    try {
+      if (fs.existsSync(configPath)) {
+        console.log(`Loading apps from ${path.basename(configPath)}`);
+        const data = fs.readFileSync(configPath, 'utf-8');
+        config = JSON.parse(data);
+        // If we found a file and it parsed correctly, we use it as the source of truth
+        if (config.apps && Array.isArray(config.apps)) {
+          break;
+        }
+      }
+    } catch (err) {
+      console.error(`Failed to read apps config at ${configPath}:`, err);
+    }
   }
+
+  // Ensure launcher is always present and at the top
+  const hasLauncher = config.apps.some(a => a.id === 'launcher');
+  if (!hasLauncher) {
+    config.apps.unshift({ id: 'launcher', title: 'Home' });
+  } else {
+    // If it was in the file, move it to the top
+    const launcherIndex = config.apps.findIndex(a => a.id === 'launcher');
+    if (launcherIndex > 0) {
+      const launcher = config.apps.splice(launcherIndex, 1)[0];
+      config.apps.unshift(launcher);
+    }
+  }
+
+  return config;
 }
 
 function createMainWindow() {

@@ -55,12 +55,19 @@ npm install
 ```
 
 ### Development
-```bash
-# Start Vite development server (for hot-reloading renderer)
-npm run dev
 
-# In a separate terminal, start Electron
-npm start
+To quickly build and run the application:
+```bash
+npm run dev
+```
+
+For advanced development with **Hot Module Replacement (HMR)** (requires two terminals):
+```bash
+# Terminal 1: Start Vite dev server
+npm run dev:renderer
+
+# Terminal 2: Start Electron pointing to the dev server
+npm run dev:electron
 ```
 
 ### Build for Production

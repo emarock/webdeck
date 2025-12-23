@@ -30,7 +30,9 @@ The following channels are used for communication between the Renderer and Main 
 
 ## 🛠️ Development Workflow
 
-1.  **Start Vite**: `npm run dev` (starts the React dev server).
-2.  **Start Electron**: `npm start` (in a separate terminal).
+1.  **Quick Run**: `npm run dev` (builds renderer once and starts Electron).
+2.  **HMR Mode**:
+    - **Step 1**: `npm run dev:renderer` (starts the Vite dev server).
+    - **Step 2**: `npm run dev:electron` (starts Electron pointing to the dev server).
 
 The shell identifies the view mode via a URL query parameter `?mode=...` (e.g., `launcher`, `recents`, `overlay`).

@@ -5,7 +5,9 @@
   "main": "src/main/index.js",
   "scripts": {
     "start": "electron .",
-    "dev": "vite",
+    "dev": "npm run build && npm start",
+    "dev:renderer": "vite",
+    "dev:electron": "VITE_DEV_SERVER_URL=http://localhost:3000 npm start",
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint src",

@@ -11,6 +11,14 @@ const DEV_APPS_CONFIG_PATH = path.join(__dirname, '../../apps.dev.json');
 const PRELOAD_PATH = path.join(__dirname, 'preload.js');
 const RENDERER_INDEX_PATH = path.join(__dirname, '../../dist/renderer/index.html');
 
+function getRendererUrl(mode) {
+  const devServerUrl = process.env.VITE_DEV_SERVER_URL;
+  if (devServerUrl) {
+    return `${devServerUrl}?mode=${mode}`;
+  }
+  return `${url.pathToFileURL(RENDERER_INDEX_PATH).href}?mode=${mode}`;
+}
+
 let mainWindow;
 let systemUIView;
 let activeAppView;
@@ -80,8 +88,7 @@ function createMainWindow() {
 
   updateViewBounds();
 
-  const rendererUrl = url.pathToFileURL(RENDERER_INDEX_PATH).href;
-  const overlayUrl = `${rendererUrl}?mode=overlay`;
+  const overlayUrl = getRendererUrl('overlay');
   console.log('Loading Overlay:', overlayUrl);
   systemUIView.webContents.loadURL(overlayUrl);
 
@@ -195,8 +202,7 @@ async function loadApp(appInfo) {
 
     const isSystemView = ['launcher', 'recents'].includes(appInfo.id);
     if (isSystemView) {
-      const rendererUrl = url.pathToFileURL(RENDERER_INDEX_PATH).href;
-      const appUrl = `${rendererUrl}?mode=${appInfo.id}`;
+      const appUrl = getRendererUrl(appInfo.id);
       console.log(`Loading system view ${appInfo.id}:`, appUrl);
       view.webContents.loadURL(appUrl);
       view.setBackgroundColor('#000000');

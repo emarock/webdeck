@@ -48,8 +48,8 @@ function App() {
 
   if (mode === 'recents') {
     return (
-      <div className="h-screen w-screen bg-background text-white select-none overflow-hidden pb-8">
-        <main className="flex-1 overflow-auto">
+      <div className="h-screen w-screen bg-background text-white select-none overflow-hidden flex flex-col pb-8">
+        <main className="flex-1 overflow-y-auto">
           <Recents
             apps={runningApps}
             onSwitch={handleSwitchApp}
@@ -60,8 +60,8 @@ function App() {
   }
 
   return (
-    <div className="h-screen w-screen bg-background text-white select-none overflow-hidden pb-8">
-      <main className="flex-1 overflow-auto">
+    <div className="h-screen w-screen bg-background text-white select-none overflow-hidden flex flex-col pb-8">
+      <main className="flex-1 overflow-y-auto">
         <Launcher apps={apps} />
       </main>
     </div>

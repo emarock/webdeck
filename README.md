@@ -37,7 +37,7 @@ Web Deck turns any computer into a dedicated web application launcher. It hosts 
 ### Installation
 ```bash
 # Clone the repository
-git clone https://github.com/placeholder/webdeck.git
+git clone https://github.com/emarock/webdeck.git
 
 # Navigate to the project directory
 cd webdeck

@@ -25,14 +25,43 @@ let activeAppView;
 let appViews = new Map();
 let runningApps = []; // Tracks IDs of open apps in order
 
+function getCommandLineArg(flags) {
+  for (const flag of flags) {
+    const index = process.argv.indexOf(flag);
+    if (index > -1 && process.argv.length > index + 1) {
+      return process.argv[index + 1];
+    }
+    const prefix = flag + '=';
+    const arg = process.argv.find(a => a.startsWith(prefix));
+    if (arg) {
+      return arg.substring(prefix.length);
+    }
+  }
+  return null;
+}
+
 function getAppsConfig() {
-  const paths = [DEV_APPS_CONFIG_PATH, USER_APPS_CONFIG_PATH, APPS_CONFIG_PATH];
+  const cliConfigPath = getCommandLineArg(['--config', '-c']);
+  const envConfigPath = process.env.WEBDECK_CONFIG;
+
+  const potentialPaths = [
+    cliConfigPath,
+    envConfigPath,
+    DEV_APPS_CONFIG_PATH,
+    USER_APPS_CONFIG_PATH,
+    APPS_CONFIG_PATH
+  ];
+
   let config = { apps: [] };
 
-  for (const configPath of paths) {
+  for (const rawPath of potentialPaths) {
+    if (!rawPath) continue;
+
+    const configPath = path.isAbsolute(rawPath) ? rawPath : path.resolve(process.cwd(), rawPath);
+
     try {
       if (fs.existsSync(configPath)) {
-        console.log(`Loading apps from ${path.basename(configPath)}`);
+        console.log(`Loading apps from ${configPath}`);
         const data = fs.readFileSync(configPath, 'utf-8');
         config = JSON.parse(data);
         // If we found a file and it parsed correctly, we use it as the source of truth

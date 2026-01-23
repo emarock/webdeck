@@ -96,11 +96,13 @@ npm run build
 
 ## 📂 Configuration
 
-Available apps are managed through a hierarchical configuration system. The shell looks for the following files in order and uses the first one it finds:
+Available apps are managed through a hierarchical configuration system. The shell looks for the configuration in the following order and uses the first one it finds:
 
-1.  `apps.dev.json`: Local development overrides (Git ignored).
-2.  `apps.user.json`: Personal user configuration (Git ignored).
-3.  `apps.json`: Default system configuration (Versioned).
+1.  **CLI Option**: `--config <path>` or `-c <path>`
+2.  **Environment Variable**: `WEBDECK_CONFIG=<path>`
+3.  `apps.dev.json`: Local development overrides (Git ignored).
+4.  `apps.user.json`: Personal user configuration (Git ignored).
+5.  `apps.json`: Default system configuration (Versioned).
 
 ### Configuration Format
 

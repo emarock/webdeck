@@ -25,3 +25,5 @@ dist-ssr
 *.sw?
 apps.user.json
 apps.dev.json
+.env
+.env.*

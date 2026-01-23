@@ -96,13 +96,18 @@ npm run build
 
 ## 📂 Configuration
 
-Available apps are managed through a hierarchical configuration system. The shell looks for the configuration in the following order and uses the first one it finds:
+### Configuration Sources
+
+The shell looks for the configuration in the following order:
 
 1.  **CLI Option**: `--config <path>` or `-c <path>`
-2.  **Environment Variable**: `WEBDECK_CONFIG=<path>`
+2.  **Environment Variable**: `WEBDECK_CONFIG=<path>` (Supported via `.env` files)
 3.  `apps.dev.json`: Local development overrides (Git ignored).
 4.  `apps.user.json`: Personal user configuration (Git ignored).
 5.  `apps.json`: Default system configuration (Versioned).
+
+#### Environment Variables (.env)
+You can use a `.env` file in the project root to manage settings. See `.env.example` for available options.
 
 ### Configuration Format
 

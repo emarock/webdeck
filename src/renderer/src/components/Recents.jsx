@@ -72,9 +72,15 @@ const Recents = ({ apps, onSwitch }) => {
                   )}
 
                   <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent flex flex-col justify-end p-8 text-left">
-                    <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center text-2xl font-bold mb-4 shadow-lg shrink-0">
-                      {app.title ? app.title[0] : '?'}
-                    </div>
+                    {app.iconUrl ? (
+                      <div className="w-16 h-16 rounded-2xl overflow-hidden mb-4 shadow-lg shrink-0">
+                        <img src={app.iconUrl} alt="" className="w-full h-full object-cover" />
+                      </div>
+                    ) : (
+                      <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center text-2xl font-bold mb-4 shadow-lg shrink-0">
+                        {app.title ? app.title[0] : '?'}
+                      </div>
+                    )}
                     <h3 className="text-2xl font-bold text-white mb-1 truncate">{app.title || "Untitled App"}</h3>
                     <p className="text-white/60 truncate font-medium">{app.url}</p>
                   </div>

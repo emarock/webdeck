@@ -115,13 +115,23 @@ The JSON structure should contain an array of app objects:
       "id": "my-app",
       "title": "My Application",
       "url": "https://example.com",
-      "symbol": "🚀"
+      "symbol": "🚀",
+      "icon": "./assets/my-icon.png"
     }
   ]
 }
 ```
 
-*Note: The **Home** app (`id: "launcher"`) is automatically added by the system and doesn't need to be defined in your config files.*
+#### App Attributes:
+- **`id`**: Unique identifier for the app.
+- **`title`**: Name displayed in the launcher and recents.
+- **`url`**: The web address to load.
+- **`symbol`**: (Optional) An emoji or character used to generate a dynamic icon if no `icon` is provided.
+- **`icon`**: (Optional) Path to a local image file. 
+  - **Resolution**: Relative paths are resolved relative to the location of the configuration file itself.
+  - **Compatibility**: Supports common image formats and works cross-platform (macOS, Windows, Linux).
+
+*Note: The **Home** app (`id: "launcher"`) is automatically added by the system and doesn't need to be defined in your config files. If you explicitly specify a config file via CLI or Env Var that is missing or invalid, the application will exit with an error.*
 
 ## 📜 License
 This project is licensed under the ISC License.

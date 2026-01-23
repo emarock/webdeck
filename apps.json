@@ -4,7 +4,7 @@
       "id": "example",
       "title": "Example App",
       "url": "https://example.com",
-      "symbol": "🌐"
+      "icon": "src/assets/example-icon.png"
     },
     {
       "id": "google-news",

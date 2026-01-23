@@ -1,7 +1,11 @@
-const { app, BrowserWindow, BrowserView, ipcMain } = require('electron');
+const { app, BrowserWindow, BrowserView, ipcMain, protocol, net } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const url = require('url');
+
+protocol.registerSchemesAsPrivileged([
+  { scheme: 'webdeck-asset', privileges: { secure: true, standard: true, supportFetchAPI: true } }
+]);
 
 // Constants
 const NAV_BAR_HEIGHT = 60;
@@ -68,7 +72,7 @@ function getAppsConfig() {
         config = JSON.parse(data);
         // If we found a file and it parsed correctly, we use it as the source of truth
         if (config.apps && Array.isArray(config.apps)) {
-          return finalizeConfig(config); // Return immediately once a valid config is found
+          return finalizeConfig(config, configPath); // Return immediately once a valid config is found
         } else if (isExplicitlySpecified) {
           console.error(`Error: Configuration file at ${configPath} is invalid (missing "apps" array).`);
           process.exit(1);
@@ -85,10 +89,31 @@ function getAppsConfig() {
     }
   }
 
-  return finalizeConfig(config);
+  return finalizeConfig(config, null);
 }
 
-function finalizeConfig(config) {
+function finalizeConfig(config, configPath) {
+  const configDir = configPath ? path.dirname(configPath) : null;
+
+  config.apps.forEach(appInfo => {
+    if (appInfo.icon) {
+      let absoluteIconPath;
+      if (path.isAbsolute(appInfo.icon)) {
+        absoluteIconPath = appInfo.icon;
+      } else if (configDir) {
+        absoluteIconPath = path.resolve(configDir, appInfo.icon);
+      }
+
+      if (absoluteIconPath) {
+        // Normalize path for cross-platform (windows uses backslashes)
+        let normalizedPath = path.normalize(absoluteIconPath).replace(/\\/g, '/');
+        // Ensure it starts with a slash
+        if (!normalizedPath.startsWith('/')) normalizedPath = '/' + normalizedPath;
+        // Convert to a URL safe for our custom protocol
+        appInfo.iconUrl = `webdeck-asset://local${normalizedPath}`;
+      }
+    }
+  });
   // Ensure launcher is always present and at the top
   const hasLauncher = config.apps.some(a => a.id === 'launcher');
   if (!hasLauncher) {
@@ -106,6 +131,28 @@ function finalizeConfig(config) {
 }
 
 app.whenReady().then(() => {
+  // Register custom protocol for local assets (icons)
+  protocol.handle('webdeck-asset', (request) => {
+    const assetUrl = new URL(request.url);
+    const host = assetUrl.host;
+    if (host === 'local') {
+      // Decode the path
+      let filePath = decodeURIComponent(assetUrl.pathname);
+
+      // On Windows, pathname is /C:/path..., we need C:/path...
+      if (process.platform === 'win32' && /^\/[a-zA-Z]:/.test(filePath)) {
+        filePath = filePath.substring(1);
+      }
+
+      // Normalize to fix any double slashes or platform specific issues
+      filePath = path.normalize(filePath);
+
+      return net.fetch(url.pathToFileURL(filePath).href);
+    }
+
+    return new Response('Not Found', { status: 404 });
+  });
+
   // Load Apps Manifest first
   const appsData = getAppsConfig();
 

@@ -19,6 +19,7 @@ const Launcher = ({ apps }) => {
             <DynamicIcon
               seed={app.title || app.id}
               symbol={app.symbol}
+              iconUrl={app.iconUrl}
               className="group-hover:shadow-primary/20 transition-shadow"
             />
             <span className="text-lg font-medium text-white/80 group-hover:text-white">

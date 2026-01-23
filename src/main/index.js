@@ -54,9 +54,11 @@ function getAppsConfig() {
 
   let config = { apps: [] };
 
-  for (const rawPath of potentialPaths) {
+  for (let i = 0; i < potentialPaths.length; i++) {
+    const rawPath = potentialPaths[i];
     if (!rawPath) continue;
 
+    const isExplicitlySpecified = i < 2; // CLI or Env Var
     const configPath = path.isAbsolute(rawPath) ? rawPath : path.resolve(process.cwd(), rawPath);
 
     try {
@@ -66,14 +68,27 @@ function getAppsConfig() {
         config = JSON.parse(data);
         // If we found a file and it parsed correctly, we use it as the source of truth
         if (config.apps && Array.isArray(config.apps)) {
-          break;
+          return finalizeConfig(config); // Return immediately once a valid config is found
+        } else if (isExplicitlySpecified) {
+          console.error(`Error: Configuration file at ${configPath} is invalid (missing "apps" array).`);
+          process.exit(1);
         }
+      } else if (isExplicitlySpecified) {
+        console.error(`Error: Configuration file not found at ${configPath}`);
+        process.exit(1);
       }
     } catch (err) {
       console.error(`Failed to read apps config at ${configPath}:`, err);
+      if (isExplicitlySpecified) {
+        process.exit(1);
+      }
     }
   }
 
+  return finalizeConfig(config);
+}
+
+function finalizeConfig(config) {
   // Ensure launcher is always present and at the top
   const hasLauncher = config.apps.some(a => a.id === 'launcher');
   if (!hasLauncher) {
@@ -90,7 +105,18 @@ function getAppsConfig() {
   return config;
 }
 
-function createMainWindow() {
+app.whenReady().then(() => {
+  // Load Apps Manifest first
+  const appsData = getAppsConfig();
+
+  createMainWindow(appsData);
+
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) createMainWindow(appsData);
+  });
+});
+
+function createMainWindow(appsData) {
   mainWindow = new BrowserWindow({
     width: 1024,
     height: 768,
@@ -120,9 +146,6 @@ function createMainWindow() {
   const overlayUrl = getRendererUrl('overlay');
   console.log('Loading Overlay:', overlayUrl);
   systemUIView.webContents.loadURL(overlayUrl);
-
-  // Load Apps Manifest
-  const appsData = getAppsConfig();
 
   // Initially load the Launcher
   if (appsData.apps && appsData.apps.length > 0) {
@@ -281,14 +304,6 @@ async function loadApp(appInfo) {
   // Ensure System UI is always on top
   mainWindow.setTopBrowserView(systemUIView);
 }
-
-app.whenReady().then(() => {
-  createMainWindow();
-
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createMainWindow();
-  });
-});
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();

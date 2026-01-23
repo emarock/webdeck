@@ -101,6 +101,7 @@ npm run build
 The shell looks for the configuration in the following order:
 
 1.  **CLI Option**: `--config <path>` or `-c <path>`
+    - *Note: When using `npm run dev`, you need to use a double-double-dash to forward arguments through the chained scripts: `npm run dev -- -- -c apps.test.json`.*
 2.  **Environment Variable**: `WEBDECK_CONFIG=<path>` (Supported via `.env` files)
 3.  `apps.dev.json`: Local development overrides (Git ignored).
 4.  `apps.user.json`: Personal user configuration (Git ignored).

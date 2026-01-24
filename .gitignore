@@ -27,3 +27,4 @@ apps.user.json
 apps.dev.json
 .env
 .env.*
+!.env.example

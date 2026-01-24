@@ -139,5 +139,8 @@ The JSON structure should contain an array of app objects:
 
 *Note: The **Home** app (`id: "launcher"`) is automatically added by the system and doesn't need to be defined in your config files. If you explicitly specify a config file via CLI or Env Var that is missing or invalid, the application will exit with an error.*
 
+### 🌟 Example Configuration
+For a complete, working example of a configuration including custom icons and various app types, check out the [webdeck-example-config](https://github.com/emarock/webdeck-example-config) repository.
+
 ## 📜 License
 This project is licensed under the ISC License.

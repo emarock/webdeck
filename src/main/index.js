@@ -4,6 +4,8 @@ const path = require('path');
 const fs = require('fs');
 const url = require('url');
 
+app.commandLine.appendSwitch('ignore-certificate-errors');
+
 protocol.registerSchemesAsPrivileged([
   { scheme: 'webdeck-asset', privileges: { secure: true, standard: true, supportFetchAPI: true } }
 ]);
